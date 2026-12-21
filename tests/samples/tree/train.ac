@@ -1,0 +1,80 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# train.ac - end-to-end sample: anchors / aliases / references / expressions / functions / templates / containers.
+#
+# Difference from 01-10: this is a realistically shaped config with mixed features.
+# References see the **merged** final tree (finetune.ac relies on this).
+
+__anchors__:
+  input_size: &input_size [256, 256]
+  num_keypoints: &nkps 21
+
+data:
+  input_size: *input_size
+  batch_size: 64
+  num_workers: 8
+  color_mode: bgr
+  total_samples: 50000
+
+model:
+  type: PalmLandmarkModel
+  args:
+    input_size: *input_size
+    backbone:
+      type: MobileNetv2
+      args:
+        scale: medium
+        input_channels: 3
+    head:
+      xy_head:
+        args:
+          num_keypoints: *nkps
+
+optimizer:
+  type: Adam
+  lr: 0.01
+  weight_decay: 0.0001
+  betas: [0.9, 0.999]
+
+training:
+  epochs: 100
+  grad_accum: 2
+  seed: 42
+  effective_bs: ${data.batch_size} * ${training.grad_accum}
+  steps_per_epoch: min(${data.total_samples} // ${data.batch_size}, 1000)
+  warmup_epochs: min(${training.epochs} // 10, 20)
+  decay_epochs: ${training.epochs} - ${training.warmup_epochs}
+  lr_warmup: min(${optimizer.lr}, 0.001)
+  lr_min: ${optimizer.lr} * 0.5
+
+scheduler:
+  type: cosine
+  total_epochs: ${training.epochs}
+  warmup_epochs: ${training.warmup_epochs}
+
+output:
+  root_dir: output/
+  run_name: ${model.type}_bs${data.batch_size}_ep${training.epochs}
+  log_dir: ${output.root_dir}logs/${output.run_name}
+  ckpt_dir: ${output.root_dir}ckpt/${model.args.backbone.type}
+
+reference:
+  betas: ${optimizer.betas}
+  optimizer_snapshot: ${optimizer}
+  input_size_alias: ${data.input_size}
+  lr_alias: ${optimizer.lr}
+
+metrics:
+  names: [mse, mae, pck]

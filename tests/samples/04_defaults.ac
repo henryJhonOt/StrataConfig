@@ -1,0 +1,44 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 04_defaults.ac - defaults: ${key:-default}
+#
+# The default **carries a type**: it is parsed as a value, not a raw string.
+#   ${nope:-5}     -> 5    (int)
+#   ${nope:-0.0}   -> 0.0  (float)
+#   ${nope:-hello} -> "hello"
+# A default may contain another atom (nested) or an expression.
+#
+# Nesting requires **brace matching** at the lexing stage, not "find the first }":
+#   the atom content of ${nope:-${base}} is nope:-${base}, not nope:-${base
+
+base: 10
+cfg:
+  lr: 0.001
+
+present: ${base:-99}
+present_nested: ${cfg.lr:-0.5}
+
+absent_int: ${nope:-5}
+absent_float: ${nope:-0.0}
+absent_str: ${nope:-hello}
+absent_spaced: ${nope:-a b}
+absent_nested_path: ${nope.deep:-7}
+
+# atom / expression inside a default
+absent_nested_atom: ${nope:-${base}}
+absent_arith: ${nope:-${base} * 2}
+
+# default inside a function argument
+absent_in_expr: min(${nope:-5}, 4)

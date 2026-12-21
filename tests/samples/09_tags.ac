@@ -1,0 +1,36 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 09_tags.ac - explicit tags: the expressiveness escape hatch for "values without atoms".
+#
+#   !expr  force an expression: for when "2 + 3 is a literal, but I want 5"
+#   !text  force text: explicitly forbid evaluation
+#
+# Tags are explicit declarations with the highest priority:
+#   - with !expr, quoting is no longer "force text"
+#   - with !text, atoms are only concatenated
+#
+# Values with atoms need no tag: the category is inferred automatically from text shape (see 05 / 06).
+
+x: 10
+
+plain_add: 2 + 3                    # no tag -> literal "2 + 3"
+expr_add: !expr 2 + 3               # -> 5
+expr_pow_right: !expr 2 ** 3 ** 2   # -> 512 (right-associative)
+expr_func: !expr min(1, 2)          # -> 1
+expr_with_atom: !expr ${x} * 2 + 1  # -> 21
+expr_quoted_is_same: !expr "2 + 3"  # -> 5 (tag outranks quoting)
+
+text_forced: !text ${x} + 1         # -> "10 + 1"
+text_no_atom: !text 2 + 3           # -> "2 + 3"

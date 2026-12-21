@@ -1,0 +1,47 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 05_templates.ac - templates: has an atom, but the whole is not one expression
+# -> concatenated into a string.
+#
+# Category is decided by **text** alone, in a single pass, independent of data:
+#   1. no atoms                                          -> literal
+#   2. whole string is a single atom                     -> reference (type preserved)
+#   3. unquoted and fully matches expression E and has at least one operator -> expression
+#   4. everything else                                   -> template
+#
+# Quoting (YAML quoted style) makes rule 3 never apply -> forced text.
+# Path joining with references relies on this: "${dir}/${name}" (unquoted is treated as division, see errors/)
+
+name: resnet50
+bs: 64
+lr: 0.001
+dir: /data
+
+empty_str: ""
+prefix_only: output/${name}
+suffix_only: ${name}_v2
+two_atoms: bs${bs}_lr${lr}
+adjacent_atoms: ${name}${bs}
+dash_letter_fragment: ${name}-x
+path_like_with_text: cfg/${name}/${bs}
+
+# quoting = declaring text
+quoted_arith: "${bs} + ${bs}"
+quoted_path_join: "${dir}/${name}"
+quoted_path_with_ref: "${dir}/logs/${name}"
+quoted_spaces: "Hello ${name} bs=${bs}"
+quoted_pure_ref: "${name}"
+
+cjk_text: "模型 ${name} 批次 ${bs}"

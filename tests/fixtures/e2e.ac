@@ -1,0 +1,49 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# e2e.ac - end-to-end test: !include, ${}, $ENV{}, expressions, interpolation, macros
+__base__:
+  - !include ./base_optimizer.ac
+  - !include ./data.ac
+
+# Override base_optimizer's lr
+lr: 0.001
+
+# Forward ref: references keys defined below
+effective_bs: ${batch_size} * ${grad_accum}
+
+# Expression with function
+min_lr: min(${lr}, ${base_lr:-0.01}) * 0.1
+
+# String interpolation
+output_dir: output/${name}
+
+# Plain values
+name: resnet50
+epochs: 200
+grad_accum: 4
+
+# Nested dict with scope
+optimizer:
+  type: Adam
+  lr: ${lr}          # resolves from outer scope
+  weight_decay: 0.0  # override base.ac's weight_decay
+
+# __macros__ for shared values
+__anchors__:
+  default_momentum: &mom 0.9
+
+scheduler:
+  type: cosine
+  momentum: *mom

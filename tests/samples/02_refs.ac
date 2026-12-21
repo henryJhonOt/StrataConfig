@@ -1,0 +1,83 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 02_refs.ac - pure references: when the whole string is a single atom, value
+# and type pass through unchanged.
+#
+# There are three atom kinds, mutually exclusive by syntax:
+#   ${path}     fetch config (path separated by .)
+#   $ENV{name}  fetch environment (see 03_env.ac)
+#   ${number}   numeric literal  (see lit_* below)
+#
+# Mutually exclusive relies on **forbidding numeric-only keys**, so the
+# semantics of ${12} is fixed by syntax and needs no "look up key first, fall
+# back to number" resolution order rule.
+
+src_int: 42
+src_float: 0.001
+src_str: resnet50
+src_bool: true
+src_null: ~
+src_date: 2016-10-16
+src_list: [1, 2.5, three]
+src_map:
+  a: 1
+  b: [x, y]
+src_nested:
+  lv2:
+    lv3: deep_value
+
+ref_int: ${src_int}
+ref_float: ${src_float}
+ref_str: ${src_str}
+ref_bool: ${src_bool}
+ref_null: ${src_null}
+ref_list: ${src_list}
+ref_map: ${src_map}
+ref_date: ${src_date}
+ref_nested_deep: ${src_nested.lv2.lv3}
+
+# forward references + chained references (independent of definition order)
+ref_chain_head: ${ref_chain_mid}
+ref_chain_mid: ${ref_chain_tail}
+ref_chain_tail: ${src_int}
+
+# quoting does not change the "whole string is a single atom" semantics:
+# still a type-preserving reference
+ref_quoted_str: "${src_str}"
+ref_quoted_int: "${src_int}"
+
+# numeric literal atom: semantics decided by syntax, no key lookup
+# (requires numeric-only keys to be forbidden, see errors/key_numeric*.ac)
+lit_int: ${12}
+lit_float: ${0.5}
+lit_negative: ${-3}
+
+# references inside containers. Note flow style [${a}] is rejected by YAML itself
+# (in flow context { starts a mapping), so lists use block style
+list_of_refs:
+  - ${src_int}
+  - ${src_str}
+  - ${src_bool}
+map_of_refs:
+  k_int: ${src_int}
+  k_nested: ${src_nested}
+
+# scoping: an inner same-name key shadows the outer; if not found inside, bubble up to outer
+scope:
+  local_int: 7
+  shadowed: ${local_int}
+  outer_visible: ${src_int}
+  inner:
+    deep_ref: ${local_int}

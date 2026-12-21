@@ -1,0 +1,72 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 01_literals.ac - YAML compatibility guarantee.
+#
+# Hard guarantee: values without extension markers (${} / $ENV{} / !tag) are
+# **not changed by a single character**; the result is identical to
+# yaml.safe_load. StrataConfig is a strict superset of YAML:
+# extensions only take effect when an extension marker appears; without markers
+# it falls back to plain YAML.
+#
+# So the values below that "look like arithmetic / paths / dates" are kept
+# verbatim, with no quoting needed:
+#   2 + 3, 10 / 5, min(1, 2), 2016/10/16, 012-123, /data/dir, v1.4.4
+# To actually evaluate an expression without ${}, explicitly write !expr
+# (see 09_tags.ac).
+
+# ---- integers ----
+int_plain: 42
+int_negative: -7
+int_hex: 0xFF                 # YAML 1.1 hex -> 255
+int_octal: 007                # YAML 1.1 leading zero = octal -> 7 (not the string "007")
+int_underscore: 1_000         # YAML 1.1 allows underscores -> 1000
+int_sexagesimal: 1:30         # YAML 1.1 sexagesimal -> 90 (YAML's own rule, copied as-is)
+
+# ---- floats ----
+float_plain: 0.5
+float_negative: -0.125
+float_sci_with_dot: 1.0e-5    # has a decimal point -> float
+float_inf: .inf
+str_sci_bare: 1e-5            # no decimal point -> YAML treats it as a string, not a number
+# .nan is also valid YAML, but nan != nan cannot be written into the expectation table, so it is omitted
+
+# ---- bool / null ----
+bool_true: true
+bool_yes: yes                 # YAML 1.1 yes/no/on/off are booleans too
+bool_off: off
+null_tilde: ~
+null_word: null
+
+# ---- date: bare dates are parsed by YAML into date objects ----
+date_bare: 2016-10-16
+
+# ---- strings: kept verbatim ----
+str_plain: resnet50
+str_quoted: "resnet 50"
+str_path: /data/dir
+str_date_slash: 2016/10/16
+str_id_leading_zero: 012-123
+str_version: v1.4.4
+str_negative_sign: -resnet
+
+# ---- look like expressions, but have no extension markers -> just strings ----
+str_add: 2 + 3
+str_div: 10 / 5
+str_floordiv: 10 // 5
+str_mod: 10 % 5
+str_pow: 2 ** 3
+str_func_call: min(1, 2)
+str_paren: (1 + 2) * 3
+str_quoted_arith: "2 + 3"     # quoted is also a string, equivalent to unquoted

@@ -1,0 +1,57 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 08_types.ac - value -> text (how an atom is converted when it lands in a template).
+#
+#   str   -> verbatim
+#   int   -> str(int)          7 -> "7"
+#   float -> str(float)        0.1 -> "0.1",  1e-05 -> "1e-05"
+#   bool  -> "true" / "false"  (YAML style, not Python's True/False)
+#   None  -> "null"            (not Python's None)
+#   date  -> ISO format        2016-10-16
+#   containers -> JSON-style flow form (the produced text can be fed directly back to a YAML / JSON parser)
+#
+# A bare reference does not do this conversion (type passes through unchanged);
+# conversion to text happens only in templates.
+
+src_int: 7
+src_float: 0.1
+src_sci: 1.0e-5
+src_str: resnet
+src_date: 2016-10-16
+src_bool: true
+src_false: false
+src_null: ~
+src_list: [1, 2.5, three]
+src_map:
+  a: 1
+  b: y
+
+text_int: "n=${src_int}"
+text_float: "f=${src_float}"
+text_sci: "s=${src_sci}"
+text_str: "s=${src_str}"
+text_date: "d=${src_date}"
+text_bool: "b=${src_bool}"
+text_false: "b=${src_false}"
+text_null: "n=${src_null}"
+text_list: "l=${src_list}"
+text_map: "m=${src_map}"
+
+# direct reference: type preserved
+type_preserved_int: ${src_int}
+type_preserved_bool: ${src_bool}
+type_preserved_null: ${src_null}
+type_preserved_list: ${src_list}
+type_preserved_map: ${src_map}

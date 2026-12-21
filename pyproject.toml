@@ -1,0 +1,99 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strata_config"
+version = "0.0.1"
+description = "A configuration framework on YAML 1.1 with variable references, expressions, includes, and CLI overrides."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10, <3.14"
+authors = [
+    { name = "HenryJhon", email = "henryJhonOt@users.noreply.github.com" },
+]
+keywords = ["configuration", "yaml", "config-framework", "variable-reference", "expression"]
+dependencies = [
+    "PyYAML>=5.1",
+    "typing_extensions>=3.7.4",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.urls]
+Homepage = "https://github.com/henryJhonOt/StrataConfig"
+Repository = "https://github.com/henryJhonOt/StrataConfig"
+Issues = "https://github.com/henryJhonOt/StrataConfig/issues"
+Changelog = "https://github.com/henryJhonOt/StrataConfig/blob/master/CHANGELOG"
+Documentation = "https://github.com/henryJhonOt/StrataConfig/blob/master/docs/en/quickstart.md"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+    "black==25.9.0",
+    "mypy>=1.0",
+    "types-PyYAML",
+    "build",
+    "twine",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["tests", "tests.*"]
+
+[tool.setuptools.package-data]
+strata_config = ["py.typed"]
+
+[tool.mypy]
+files = ["src"]
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = "yaml"
+ignore_missing_imports = true
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | venv
+  | \.eggs
+  | \.mypy_cache
+  | \.pytest_cache
+  | build
+  | dist
+  | data
+  | output
+  | \.tox
+  | \.eggs
+)/
+'''
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

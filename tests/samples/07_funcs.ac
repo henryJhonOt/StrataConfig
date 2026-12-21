@@ -1,0 +1,41 @@
+# Copyright 2026 HenryJhon
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# 07_funcs.ac - functions: min / max / abs / round / floor / ceil
+#
+# Whitelisted, all satisfy (...Num) -> Num; unknown function name or wrong argument count -> ConfigExpressionError.
+# round uses Python's banker's rounding: round(2.5) -> 2, round(0.625, 2) -> 0.62
+
+a: 10
+b: 4
+c: -3.7
+d: 2.5
+
+min_two: min(${a}, ${b})
+min_variadic: min(${a}, ${b}, 100)
+max_two: max(${a}, ${b})
+max_variadic: max(${a}, ${b}, ${c})
+
+abs_val: abs(${c})
+abs_expr: abs(${b} - ${a})
+floor_val: floor(${d})
+ceil_val: ceil(${d})
+
+round_half_even: round(${d})
+round_ndigits: round(${d} / 4, 2)
+
+nested: min(max(${a}, ${b}), ${c} + 100)
+parens_in_arg: min((${a} + ${b}) * 2, 100)
+mixed_lit: min(${a} * 2, 15)
+func_with_default: max(${nope:-5}, ${b})
